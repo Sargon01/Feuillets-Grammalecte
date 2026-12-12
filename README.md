@@ -8,7 +8,7 @@ Standalone project: [Sargon01/feuillets-grammalecte](https://github.com/Sargon01
 
 ## Requirements
 
-- A current version of the **Feuillets** plugin that exposes the text-analysis provider API must be installed and enabled.
+- Feuillets must be installed and enabled in the same vault. This guide uses Feuillets **4.1.0** and Feuillets Grammalecte **1.1.2**.
 - Feuillets Grammalecte supplies local language analysis without adding a grammar engine to Feuillets itself.
 
 ## Features
@@ -44,7 +44,8 @@ Your text is never sent to an external server. Grammalecte and the `fr-classic` 
 ## Compatibility and limitations
 
 - Requires Obsidian `v1.13.0` or later.
-- Desktop only (`isDesktopOnly: true`): the current implementation and its Feuillets integration are validated for Obsidian Desktop/Electron on macOS, Windows, and Linux. Mobile platforms are not supported.
+- Desktop only (`isDesktopOnly: true`). The implementation targets Obsidian Desktop on macOS, Windows, and Linux. The platform declaration does not establish a validation run on every supported desktop OS.
+- The bundled engine checks French text only. Feuillets still provides its own text statistics and review workflows with the companion disabled. [Writing and correction](https://github.com/Sargon01/Feuillets/blob/main/docs/WRITING-AND-CORRECTION.md) · [Obsidian listing](https://community.obsidian.md/plugins/feuillets-grammalecte)
 
 ## Release provenance
 
