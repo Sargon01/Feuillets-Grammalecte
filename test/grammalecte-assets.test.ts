@@ -9,6 +9,7 @@ import test from "node:test";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { brotliCompressSync } from "node:zlib";
+import { runInNewContext } from "node:vm";
 import { decodeArchive, GrammalecteArchiveError } from "../src/grammalecte-assets.ts";
 import { buildGrammalecteWorkerSource, GrammalecteWorkerAssemblyError } from "../src/grammalecte-worker-builder.ts";
 import { GRAMMALECTE_WORKER_DATA_FILES, GRAMMALECTE_WORKER_RESOURCE_FILES, GRAMMALECTE_WORKER_SCRIPT_FILES } from "../src/grammalecte-worker-files.ts";
@@ -89,6 +90,30 @@ test("worker : les sources sont assemblées à partir de l'archive", { skip: !HA
   assert.match(source, /gc_engine\.load/);
   assert.match(source, /fr-classic/);
   assert.doesNotMatch(source, /node:vm|require\(["']vm["']\)|new Function|eval\s*\(/);
+});
+
+test("worker : la règle des traits d’union utilise l’analyse morphologique du moteur", { skip: !HAS_RESOURCES }, () => {
+  const assets = new Map(GRAMMALECTE_WORKER_RESOURCE_FILES.map((name) => [
+    name, readFileSync(path.join(RESOURCES_DIR, name), "utf8"),
+  ]));
+  const source = buildGrammalecteWorkerSource(assets);
+  const request = {
+    id: 1,
+    method: "analyze",
+    text: "On a rendez—vous.",
+    options: { checkSpelling: false, detectRepetitions: false, maxSuggestions: 5 },
+  };
+  let reply: { id: number; error?: string; result?: Array<{ error?: { sRuleId: string; aSuggestions: string[] } }> } | undefined;
+  runInNewContext(`
+    globalThis.self = globalThis;
+    ${source}
+    self.onmessage({ data: request });
+  `, { request, postMessage: (message: typeof reply) => { reply = message; } }, { timeout: 2000 });
+
+  assert.equal(reply?.id, request.id);
+  assert.equal(reply?.error, undefined);
+  const correction = reply?.result?.find((issue) => issue.error?.sRuleId === "tu_trait_union_douteux");
+  assert.ok(correction?.error?.aSuggestions.includes("rendez-vous"));
 });
 
 test("build : aucune source Worker brute n'est injectée dans le bundle", () => {

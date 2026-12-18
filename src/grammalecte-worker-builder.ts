@@ -54,7 +54,8 @@ function initialize() {
   initialized = true;
 }
 
-function analyse(sourceText, options) {
+// Les règles Grammalecte appellent leur propre fonction morphologique analyse().
+function analyzeDocument(sourceText, options) {
   initialize();
   gc_engine.setOption("redon1", options.detectRepetitions);
   gc_engine.setOption("redon2", options.detectRepetitions);
@@ -86,7 +87,7 @@ function morphs(word) {
 self.onmessage = ({ data }) => {
   try {
     if (data.method === "analyze") {
-      self.postMessage({ id: data.id, result: analyse(data.text, data.options) });
+      self.postMessage({ id: data.id, result: analyzeDocument(data.text, data.options) });
       return;
     }
     if (data.method === "morph") {
