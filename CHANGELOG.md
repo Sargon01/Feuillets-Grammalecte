@@ -6,6 +6,16 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 
 ---
 
+## [1.1.3] - 2026-12-18
+
+### Corrigé
+
+- Suppression du pic CPU persistant provoqué par la règle sur les traits d’union. Le worker appelle de nouveau l’analyse morphologique de Grammalecte sans relancer l’analyse complète.
+
+### Tests
+
+- Ajout d’un test de non-régression avec le moteur Grammalecte réel. Il vérifie que la règle termine et propose « rendez-vous ».
+
 ## [1.1.2] - 2026-10-08
 
 ### Corrigé
